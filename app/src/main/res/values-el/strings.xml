@@ -8,7 +8,7 @@
     <string name="clear_clipboard_data">Καθαρισμός δεδομένων πρόχειρου</string>
     <string name="clear_clipboard_data_confirmation">Είστε βέβαιοι ότι θέλετε να διαγράψετε τα δεδομένα του πρόχειρου;</string>
     <string name="clipboard">Πρόχειρο</string>
-    <string name="clipboard_recent">Πρόσφατα</string>
+    <string name="clipboard_recent">Πρόσφατο</string>
     <string name="clipboard_current">Τρέχον</string>
     <string name="clipboard_pinned">Καρφιτσωμένα</string>
     <string name="add_new_item">Προσθήκη νέου στοιχείου</string>
@@ -45,4 +45,14 @@
     <string name="sound_system">Ίδιο με το σύστημα</string>
     <string name="animals_and_nature">Ζώα και φύση</string>
     <string name="food_and_drink">Φαγητά και ποτά</string>
+    <string name="layout_and_appearance">Διάταξη και εμφάνιση</string>
+    <string name="keypress">Πάτημα πλήκτρου</string>
+    <string name="sound_always">Πάντα σε λειτουργία</string>
+    <string name="show_emoji_key">Εμφάνιση κουμπιού emoji</string>
+    <string name="smileys_and_emotions">Φατσάκια και συναισθήματα</string>
+    <string name="people_and_body">Άνθρωποι και σώμα</string>
+    <string name="travel_and_places">Ταξίδια και μέρη</string>
+    <string name="objects">Αντικείμενα</string>
+    <string name="flags">Σημαίες</string>
+    <string name="keycode_shift">Shift</string>
 </resources>
