@@ -37,3 +37,7 @@ class MockLanguageModel : LanguageModel {
 val realLexicon: Lexicon by lazy {
     Lexicon(File("src/main/assets/${Lexicon.ASSET_PATH}").readBytes())
 }
+
+val realAssociatedPhrases: AssociatedPhrases by lazy {
+    AssociatedPhrases(File("src/main/assets/${AssociatedPhrases.ASSET_PATH}").readBytes())
+}

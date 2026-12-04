@@ -1,4 +1,4 @@
-The Zhuyin lexicon (lexicon.txt) is derived from McBopomofo's phrase data:
+The Zhuyin lexicon (lexicon.txt) and associated phrases (associated.txt) are derived from McBopomofo's phrase data:
 https://github.com/openvanilla/McBopomofo
 
 MIT License

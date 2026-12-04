@@ -531,7 +531,7 @@ class SimpleKeyboardIME : InputMethodService(), OnKeyboardActionListener, Shared
 
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
-        zhuyinInput.onSelectionChanged(newSelStart, newSelEnd, candidatesEnd, currentInputConnection)
+        zhuyinInput.onSelectionChanged(oldSelStart, newSelStart, newSelEnd, candidatesEnd, currentInputConnection)
         if (newSelStart == newSelEnd) {
             keyboardView?.closeClipboardManager()
         }

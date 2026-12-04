@@ -6,6 +6,7 @@ import android.os.Looper
 import android.util.Log
 import android.view.inputmethod.InputConnection
 import org.fossify.commons.helpers.ensureBackgroundThread
+import org.fossify.keyboard.zhuyin.AssociatedPhrases
 import org.fossify.keyboard.zhuyin.BopomofoSyllable
 import org.fossify.keyboard.zhuyin.Lexicon
 import org.fossify.keyboard.zhuyin.ZhuyinEngine
@@ -13,10 +14,15 @@ import java.io.IOException
 
 /**
  * Connects [ZhuyinEngine] to the input connection: shows the composition as composing text and
- * reports candidates through [showCandidates].
+ * reports candidates through [showCandidates]. After a commit, the candidates are predictions of
+ * what may follow, from [AssociatedPhrases].
  */
 class ZhuyinInputHandler(private val showCandidates: (List<String>) -> Unit) {
     private var engine: ZhuyinEngine? = null
+    private var associatedPhrases: AssociatedPhrases? = null
+
+    /** How far the cursor may move while predictions are shown, or -1 when none are. */
+    private var predictionCursorAdvance = NO_PREDICTIONS
     private var isLanguageActive = false
     private var isLoading = false
 
@@ -31,7 +37,8 @@ class ZhuyinInputHandler(private val showCandidates: (List<String>) -> Unit) {
         isLanguageActive = active
         if (!active) {
             engine = null
-            showCandidates(emptyList())
+            associatedPhrases = null
+            clearCandidates()
             return
         }
 
@@ -49,10 +56,18 @@ class ZhuyinInputHandler(private val showCandidates: (List<String>) -> Unit) {
                 null
             }
 
+            val associated = try {
+                AssociatedPhrases.fromStream(assets.open(AssociatedPhrases.ASSET_PATH))
+            } catch (e: IOException) {
+                Log.e(TAG, "Failed to load the Zhuyin associated phrases", e)
+                null
+            }
+
             Handler(Looper.getMainLooper()).post {
                 isLoading = false
                 if (lexicon != null && isLanguageActive) {
                     engine = ZhuyinEngine(lexicon, autoCommitPhrases = true)
+                    associatedPhrases = associated
                 }
             }
         }
@@ -67,11 +82,15 @@ class ZhuyinInputHandler(private val showCandidates: (List<String>) -> Unit) {
         val symbol = code.toChar()
         when {
             code > 0 && BopomofoSyllable.isBopomofo(symbol) -> {
+                predictionCursorAdvance = NO_PREDICTIONS
                 engine.onKey(symbol)
                 updateComposition(engine, inputConnection)
             }
 
-            !engine.isComposing -> return false
+            !engine.isComposing -> {
+                clearPredictions()
+                return false
+            }
 
             code == MyKeyboard.KEYCODE_DELETE -> {
                 engine.onBackspace()
@@ -89,18 +108,27 @@ class ZhuyinInputHandler(private val showCandidates: (List<String>) -> Unit) {
             code == MyKeyboard.KEYCODE_ENTER -> commit(engine, inputConnection)
 
             else -> {
-                commit(engine, inputConnection)
+                commit(engine, inputConnection, predict = false)
                 return false
             }
         }
         return true
     }
 
-    /** Applies the picked candidate and commits the composition, like pressing enter. */
+    /**
+     * Applies the picked candidate and commits the composition, like pressing enter, or commits
+     * the picked prediction.
+     */
     fun selectCandidate(candidate: String, inputConnection: InputConnection?) {
         val engine = engine ?: return
-        if (inputConnection != null && engine.selectCandidate(candidate)) {
-            commit(engine, inputConnection)
+        inputConnection ?: return
+        if (engine.isComposing) {
+            if (engine.selectCandidate(candidate)) {
+                commit(engine, inputConnection)
+            }
+        } else if (predictionCursorAdvance != NO_PREDICTIONS) {
+            inputConnection.commitText(candidate, 1)
+            showPredictions(candidate)
         }
     }
 
@@ -110,14 +138,28 @@ class ZhuyinInputHandler(private val showCandidates: (List<String>) -> Unit) {
             inputConnection?.finishComposingText()
         }
         engine?.reset()
-        showCandidates(emptyList())
+        clearCandidates()
     }
 
-    /** Abandons the composition when the cursor leaves it, e.g. when the user taps elsewhere. */
-    fun onSelectionChanged(newSelStart: Int, newSelEnd: Int, candidatesEnd: Int, inputConnection: InputConnection?) {
+    /**
+     * Abandons the composition when the cursor leaves it, e.g. when the user taps elsewhere, and
+     * hides predictions unless the cursor only moved over the text that was just committed.
+     */
+    fun onSelectionChanged(
+        oldSelStart: Int,
+        newSelStart: Int,
+        newSelEnd: Int,
+        candidatesEnd: Int,
+        inputConnection: InputConnection?
+    ) {
         val isCursorAtCompositionEnd = newSelStart == candidatesEnd && newSelEnd == candidatesEnd
         if (isComposing && (candidatesEnd == -1 || !isCursorAtCompositionEnd)) {
             finishComposing(inputConnection)
+        } else if (!isComposing && predictionCursorAdvance != NO_PREDICTIONS) {
+            val advance = newSelStart - oldSelStart
+            if (newSelStart != newSelEnd || advance !in 0..predictionCursorAdvance) {
+                clearPredictions()
+            }
         }
     }
 
@@ -137,12 +179,39 @@ class ZhuyinInputHandler(private val showCandidates: (List<String>) -> Unit) {
         showCandidates(engine.candidates())
     }
 
-    private fun commit(engine: ZhuyinEngine, inputConnection: InputConnection) {
-        inputConnection.commitText(engine.commit(), 1)
+    private fun commit(engine: ZhuyinEngine, inputConnection: InputConnection, predict: Boolean = true) {
+        val text = engine.commit()
+        inputConnection.commitText(text, 1)
+        if (predict) {
+            showPredictions(text)
+        } else {
+            clearCandidates()
+        }
+    }
+
+    private fun showPredictions(committedText: String) {
+        val predictions = associatedPhrases?.predict(committedText).orEmpty()
+        if (predictions.isEmpty()) {
+            clearCandidates()
+        } else {
+            predictionCursorAdvance = committedText.length
+            showCandidates(predictions)
+        }
+    }
+
+    private fun clearPredictions() {
+        if (predictionCursorAdvance != NO_PREDICTIONS) {
+            clearCandidates()
+        }
+    }
+
+    private fun clearCandidates() {
+        predictionCursorAdvance = NO_PREDICTIONS
         showCandidates(emptyList())
     }
 
     companion object {
         private const val TAG = "ZhuyinInputHandler"
+        private const val NO_PREDICTIONS = -1
     }
 }
