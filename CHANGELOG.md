@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
-- Added Chinese (Traditional) Zhuyin keyboard layout ([#193])
+- Added Zhuyin (Bopomofo) input for Traditional Chinese with phrase conversion based on McBopomofo ([#193])
 
 ### Fixed
 - Fixed the letter ё being untypeable on the Russian keyboard; long-press the е key to type it ([#405])

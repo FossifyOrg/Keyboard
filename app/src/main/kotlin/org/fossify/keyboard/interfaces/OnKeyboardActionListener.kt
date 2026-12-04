@@ -48,4 +48,9 @@ interface OnKeyboardActionListener {
      * Called when input method is changed in-app.
      */
     fun changeInputMethod(id: String, subtype: InputMethodSubtype)
+
+    /**
+     * Called when the user picks a conversion candidate, e.g. a Chinese phrase for typed Zhuyin.
+     */
+    fun onCandidateSelected(candidate: String)
 }

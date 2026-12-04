@@ -40,6 +40,7 @@ import android.widget.inline.InlineContentView
 import androidx.annotation.RequiresApi
 import androidx.core.animation.doOnEnd
 import androidx.core.animation.doOnStart
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.ViewCompat
 import androidx.core.view.children
 import androidx.core.view.updateMarginsRelative
@@ -242,6 +243,7 @@ class MyKeyboardView @JvmOverloads constructor(
         private const val DELAY_AFTER_PREVIEW = 100
         private const val DEBOUNCE_TIME = 70
         private const val REPEAT_INTERVAL = 50 // ~20 keys per second
+        private const val MAX_CANDIDATES = 60
         private const val REPEAT_START_DELAY = 400
         private val LONGPRESS_TIMEOUT = ViewConfiguration.getLongPressTimeout()
     }
@@ -1955,6 +1957,50 @@ class MyKeyboardView @JvmOverloads constructor(
                 keyboardViewBinding?.autofillSuggestionsHolder?.addView(it)
             }
             updateSuggestionsToolbarLayout()
+        }
+    }
+
+    /** Shows conversion candidates over the toolbar, or hides the candidate bar when [candidates] is empty. */
+    fun setCandidates(candidates: List<String>) {
+        val binding = keyboardViewBinding ?: return
+        val itemsHolder = binding.candidatesItemsHolder
+        itemsHolder.removeAllViews()
+        if (candidates.isEmpty()) {
+            binding.candidatesHolder.beGone()
+            return
+        }
+
+        val itemBackground = TypedValue().also {
+            context.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true)
+        }.resourceId
+        val horizontalPadding = resources.getDimensionPixelSize(R.dimen.activity_margin)
+        val textSize = resources.getDimension(R.dimen.big_text_size)
+
+        candidates.take(MAX_CANDIDATES).forEach { candidate ->
+            itemsHolder.addView(
+                TextView(context).apply {
+                    text = candidate
+                    gravity = Gravity.CENTER
+                    setTextColor(mTextColor)
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
+                    setPadding(horizontalPadding, 0, horizontalPadding, 0)
+                    setBackgroundResource(itemBackground)
+                    setOnClickListener {
+                        vibrateIfNeeded()
+                        mOnKeyboardActionListener?.onCandidateSelected(candidate)
+                    }
+                },
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.MATCH_PARENT
+                )
+            )
+        }
+
+        binding.candidatesHolder.apply {
+            background = mKeyboardBackgroundColor.toDrawable()
+            scrollTo(0, 0)
+            beVisible()
         }
     }
 

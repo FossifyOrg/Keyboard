@@ -19,6 +19,9 @@ import android.text.InputType.TYPE_CLASS_TEXT
 import android.text.InputType.TYPE_MASK_CLASS
 import android.text.InputType.TYPE_MASK_VARIATION
 import android.text.InputType.TYPE_NULL
+import android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+import android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+import android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
 import android.text.TextUtils
 import android.util.Size
 import android.view.KeyEvent
@@ -122,6 +125,7 @@ import org.fossify.keyboard.helpers.MyKeyboard
 import org.fossify.keyboard.helpers.SHOW_KEY_BORDERS
 import org.fossify.keyboard.helpers.SHOW_NUMBERS_ROW
 import org.fossify.keyboard.helpers.ShiftState
+import org.fossify.keyboard.helpers.ZhuyinInputHandler
 import org.fossify.keyboard.helpers.VOICE_INPUT_METHOD
 import org.fossify.keyboard.helpers.cachedVNTelexData
 import org.fossify.keyboard.interfaces.OnKeyboardActionListener
@@ -154,6 +158,7 @@ class SimpleKeyboardIME : InputMethodService(), OnKeyboardActionListener, Shared
     private var enterKeyType = IME_ACTION_NONE
     private var switchToLetters = false
     private var breakIterator: BreakIterator? = null
+    private val zhuyinInput = ZhuyinInputHandler { keyboardView?.setCandidates(it) }
 
     private lateinit var binding: KeyboardViewKeyboardBinding
 
@@ -194,6 +199,8 @@ class SimpleKeyboardIME : InputMethodService(), OnKeyboardActionListener, Shared
         inputTypeClass = attribute!!.inputType and TYPE_MASK_CLASS
         inputTypeClassVariation = attribute.inputType and TYPE_MASK_VARIATION
         enterKeyType = attribute.imeOptions and (IME_MASK_ACTION or IME_FLAG_NO_ENTER_ACTION)
+        zhuyinInput.finishComposing(null)
+        updateZhuyinInput()
         keyboard = createNewKeyboard()
         keyboardView?.setKeyboard(keyboard!!)
         keyboardView?.setEditorInfo(attribute)
@@ -201,6 +208,18 @@ class SimpleKeyboardIME : InputMethodService(), OnKeyboardActionListener, Shared
             breakIterator = BreakIterator.getCharacterInstance(ULocale.getDefault())
         }
         updateShiftKeyState()
+    }
+
+    override fun onFinishInput() {
+        zhuyinInput.finishComposing(currentInputConnection)
+        super.onFinishInput()
+    }
+
+    private fun updateZhuyinInput() {
+        zhuyinInput.setLanguageActive(this, config.keyboardLanguage == LANGUAGE_CHINESE_ZHUYIN)
+        zhuyinInput.isEnabledForField = inputTypeClass == TYPE_CLASS_TEXT && inputTypeClassVariation !in arrayOf(
+            TYPE_TEXT_VARIATION_PASSWORD, TYPE_TEXT_VARIATION_VISIBLE_PASSWORD, TYPE_TEXT_VARIATION_WEB_PASSWORD
+        )
     }
 
     private fun updateShiftKeyState() {
@@ -260,6 +279,10 @@ class SimpleKeyboardIME : InputMethodService(), OnKeyboardActionListener, Shared
 
         if (code != MyKeyboard.KEYCODE_SHIFT) {
             lastShiftPressTS = 0
+        }
+
+        if (zhuyinInput.handleKey(code, inputConnection)) {
+            return
         }
 
         when (code) {
@@ -463,9 +486,14 @@ class SimpleKeyboardIME : InputMethodService(), OnKeyboardActionListener, Shared
     }
 
     override fun reloadKeyboard() {
+        updateZhuyinInput()
         val keyboard = createNewKeyboard()
         this.keyboard = keyboard
         keyboardView?.setKeyboard(keyboard)
+    }
+
+    override fun onCandidateSelected(candidate: String) {
+        zhuyinInput.selectCandidate(candidate, currentInputConnection)
     }
 
     override fun changeInputMethod(id: String, subtype: InputMethodSubtype) {
@@ -503,6 +531,7 @@ class SimpleKeyboardIME : InputMethodService(), OnKeyboardActionListener, Shared
 
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        zhuyinInput.onSelectionChanged(newSelStart, newSelEnd, candidatesEnd, currentInputConnection)
         if (newSelStart == newSelEnd) {
             keyboardView?.closeClipboardManager()
         }
@@ -650,6 +679,10 @@ class SimpleKeyboardIME : InputMethodService(), OnKeyboardActionListener, Shared
             if (::binding.isInitialized) {
                 keyboardView?.setupKeyboard()
                 updateBackgroundColors()
+            }
+
+            if (key == KEYBOARD_LANGUAGE) {
+                updateZhuyinInput()
             }
         }
     }
