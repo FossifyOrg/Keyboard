@@ -81,6 +81,7 @@ import org.fossify.keyboard.helpers.LANGUAGE_BELARUSIAN_LATN
 import org.fossify.keyboard.helpers.LANGUAGE_BENGALI
 import org.fossify.keyboard.helpers.LANGUAGE_BULGARIAN
 import org.fossify.keyboard.helpers.LANGUAGE_CENTRAL_KURDISH
+import org.fossify.keyboard.helpers.LANGUAGE_CHINESE_ZHUYIN
 import org.fossify.keyboard.helpers.LANGUAGE_CHUVASH
 import org.fossify.keyboard.helpers.LANGUAGE_CZECH_QWERTY
 import org.fossify.keyboard.helpers.LANGUAGE_CZECH_QWERTZ
@@ -546,6 +547,7 @@ class SimpleKeyboardIME : InputMethodService(), OnKeyboardActionListener, Shared
             LANGUAGE_BENGALI -> R.xml.keys_letters_bengali
             LANGUAGE_BULGARIAN -> R.xml.keys_letters_bulgarian
             LANGUAGE_CENTRAL_KURDISH -> R.xml.keys_letters_central_kurdish
+            LANGUAGE_CHINESE_ZHUYIN -> R.xml.keys_letters_chinese_zhuyin
             LANGUAGE_CHUVASH -> R.xml.keys_letters_chuvash
             LANGUAGE_CZECH_QWERTY -> R.xml.keys_letters_czech_qwerty
             LANGUAGE_CZECH_QWERTZ -> R.xml.keys_letters_czech_qwertz

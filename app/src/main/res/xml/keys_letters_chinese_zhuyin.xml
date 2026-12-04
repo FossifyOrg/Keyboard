@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zhuyin (Bopomofo) layout, standard Dachen (大千) arrangement -->
+<Keyboard xmlns:app="http://schemas.android.com/apk/res-auto">
+    <Row app:isNumbersRow="true">
+        <Key
+            app:keyEdgeFlags="left"
+            app:keyLabel="1"
+            app:topSmallNumber="1" />
+        <Key
+            app:keyLabel="2"
+            app:topSmallNumber="2" />
+        <Key
+            app:keyLabel="3"
+            app:topSmallNumber="3" />
+        <Key
+            app:keyLabel="4"
+            app:topSmallNumber="4" />
+        <Key
+            app:keyLabel="5"
+            app:topSmallNumber="5" />
+        <Key
+            app:keyLabel="6"
+            app:topSmallNumber="6" />
+        <Key
+            app:keyLabel="7"
+            app:topSmallNumber="7" />
+        <Key
+            app:keyLabel="8"
+            app:topSmallNumber="8" />
+        <Key
+            app:keyLabel="9"
+            app:topSmallNumber="9" />
+        <Key
+            app:keyEdgeFlags="right"
+            app:keyLabel="0"
+            app:topSmallNumber="0" />
+    </Row>
+    <Row app:keyWidth="9.09%p">
+        <Key
+            app:keyEdgeFlags="left"
+            app:keyLabel="&#x3105;"
+            app:popupCharacters="1"
+            app:popupKeyboard="@xml/keyboard_popup_template"
+            app:topSmallNumber="1" />
+        <Key
+            app:keyLabel="&#x3109;"
+            app:popupCharacters="2"
+            app:popupKeyboard="@xml/keyboard_popup_template"
+            app:topSmallNumber="2" />
+        <Key
+            app:keyLabel="&#x02C7;"
+            app:popupCharacters="3"
+            app:popupKeyboard="@xml/keyboard_popup_template"
+            app:topSmallNumber="3" />
+        <Key
+            app:keyLabel="&#x02CB;"
+            app:popupCharacters="4"
+            app:popupKeyboard="@xml/keyboard_popup_template"
+            app:topSmallNumber="4" />
+        <Key
+            app:keyLabel="&#x3113;"
+            app:popupCharacters="5"
+            app:popupKeyboard="@xml/keyboard_popup_template"
+            app:topSmallNumber="5" />
+        <Key
+            app:keyLabel="&#x02CA;"
+            app:popupCharacters="6"
+            app:popupKeyboard="@xml/keyboard_popup_template"
+            app:topSmallNumber="6" />
+        <Key
+            app:keyLabel="&#x02D9;"
+            app:popupCharacters="7"
+            app:popupKeyboard="@xml/keyboard_popup_template"
+            app:topSmallNumber="7" />
+        <Key
+            app:keyLabel="&#x311A;"
+            app:popupCharacters="8"
+            app:popupKeyboard="@xml/keyboard_popup_template"
+            app:topSmallNumber="8" />
+        <Key
+            app:keyLabel="&#x311E;"
+            app:popupCharacters="9"
+            app:popupKeyboard="@xml/keyboard_popup_template"
+            app:topSmallNumber="9" />
+        <Key
+            app:keyLabel="&#x3122;"
+            app:popupCharacters="0"
+            app:popupKeyboard="@xml/keyboard_popup_template"
+            app:topSmallNumber="0" />
+        <Key
+            app:keyEdgeFlags="right"
+            app:keyLabel="&#x3126;" />
+    </Row>
+    <Row app:keyWidth="10%p">
+        <Key
+            app:keyEdgeFlags="left"
+            app:keyLabel="&#x3106;" />
+        <Key
+            app:keyLabel="&#x310A;" />
+        <Key
+            app:keyLabel="&#x310D;" />
+        <Key
+            app:keyLabel="&#x3110;" />
+        <Key
+            app:keyLabel="&#x3114;" />
+        <Key
+            app:keyLabel="&#x3117;" />
+        <Key
+            app:keyLabel="&#x3127;" />
+        <Key
+            app:keyLabel="&#x311B;" />
+        <Key
+            app:keyLabel="&#x311F;" />
+        <Key
+            app:keyEdgeFlags="right"
+            app:keyLabel="&#x3123;" />
+    </Row>
+    <Row app:keyWidth="10%p">
+        <Key
+            app:keyEdgeFlags="left"
+            app:keyLabel="&#x3107;" />
+        <Key
+            app:keyLabel="&#x310B;" />
+        <Key
+            app:keyLabel="&#x310E;" />
+        <Key
+            app:keyLabel="&#x3111;" />
+        <Key
+            app:keyLabel="&#x3115;" />
+        <Key
+            app:keyLabel="&#x3118;" />
+        <Key
+            app:keyLabel="&#x3128;" />
+        <Key
+            app:keyLabel="&#x311C;" />
+        <Key
+            app:keyLabel="&#x3120;" />
+        <Key
+            app:keyEdgeFlags="right"
+            app:keyLabel="&#x3124;" />
+    </Row>
+    <Row app:keyWidth="8.5%p">
+        <Key
+            app:keyEdgeFlags="left"
+            app:keyLabel="&#x3108;" />
+        <Key
+            app:keyLabel="&#x310C;" />
+        <Key
+            app:keyLabel="&#x310F;" />
+        <Key
+            app:keyLabel="&#x3112;" />
+        <Key
+            app:keyLabel="&#x3116;" />
+        <Key
+            app:keyLabel="&#x3119;" />
+        <Key
+            app:keyLabel="&#x3129;" />
+        <Key
+            app:keyLabel="&#x311D;" />
+        <Key
+            app:keyLabel="&#x3121;" />
+        <Key
+            app:keyLabel="&#x3125;" />
+        <Key
+            app:code="-5"
+            app:isRepeatable="true"
+            app:keyEdgeFlags="right"
+            app:keyIcon="@drawable/ic_clear_vector"
+            app:keyWidth="15%p" />
+    </Row>
+    <Row>
+        <Key
+            app:code="-2"
+            app:keyEdgeFlags="left"
+            app:keyLabel="\?123"
+            app:keyWidth="15%p" />
+        <Key
+            app:keyLabel="，"
+            app:keyWidth="10%p"
+            app:keyRole="tools"
+            app:popupKeyboard="@xml/popup_tools_with_emoji_key"
+            app:secondaryKeyIcon="@drawable/ic_emoji_emotions_outline_vector" />
+        <Key
+            app:code="-6"
+            app:keyEdgeFlags="left"
+            app:keyIcon="@drawable/ic_emoji_emotions_outline_vector"
+            app:keyWidth="10%p"
+            app:secondaryKeyIcon="@drawable/ic_language_outlined" />
+        <Key
+            app:code="32"
+            app:isRepeatable="true"
+            app:keyWidth="40%p" />
+        <Key
+            app:keyLabel="。"
+            app:keyWidth="10%p"
+            app:popupCharacters="，、？！；：「」…"
+            app:popupKeyboard="@xml/keyboard_popup_template" />
+        <Key
+            app:code="-4"
+            app:keyEdgeFlags="right"
+            app:keyIcon="@drawable/ic_enter_vector"
+            app:keyWidth="15%p" />
+    </Row>
+</Keyboard>

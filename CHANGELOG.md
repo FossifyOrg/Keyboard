@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Added Chinese (Traditional) Zhuyin keyboard layout ([#193])
+
 ### Fixed
 - Fixed the letter ё being untypeable on the Russian keyboard; long-press the е key to type it ([#405])
 
@@ -157,6 +160,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#134]: https://github.com/FossifyOrg/Keyboard/issues/134
 [#136]: https://github.com/FossifyOrg/Keyboard/issues/136
 [#157]: https://github.com/FossifyOrg/Keyboard/issues/157
+[#193]: https://github.com/FossifyOrg/Keyboard/issues/193
 [#202]: https://github.com/FossifyOrg/Keyboard/issues/202
 [#206]: https://github.com/FossifyOrg/Keyboard/issues/206
 [#222]: https://github.com/FossifyOrg/Keyboard/issues/222
