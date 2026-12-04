@@ -57,6 +57,19 @@ class ReadingGrid(languageModel: LanguageModel) {
 
     internal fun nodeAt(loc: Int, length: Int): Node? = spans[loc].nodeOf(length)
 
+    /** Whether any node starts before [boundary] and ends after it. */
+    fun isCrossed(boundary: Int): Boolean {
+        val begin = maxOf(0, boundary - (MAX_SPAN_LENGTH - 1))
+        for (i in begin until minOf(boundary, spans.size)) {
+            for (len in boundary - i + 1..spans[i].maxLength) {
+                if (spans[i].nodeOf(len) != null) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
     fun clear() {
         cursor = 0
         readingList.clear()
@@ -416,6 +429,8 @@ class ReadingGrid(languageModel: LanguageModel) {
         }
 
         override fun hasUnigrams(reading: String): Boolean = lm.hasUnigrams(reading)
+
+        override fun hasReadingsStartingWith(readingPrefix: String): Boolean = lm.hasReadingsStartingWith(readingPrefix)
     }
 
     companion object {

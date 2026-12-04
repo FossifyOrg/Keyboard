@@ -52,7 +52,7 @@ class ZhuyinInputHandler(private val showCandidates: (List<String>) -> Unit) {
             Handler(Looper.getMainLooper()).post {
                 isLoading = false
                 if (lexicon != null && isLanguageActive) {
-                    engine = ZhuyinEngine(lexicon)
+                    engine = ZhuyinEngine(lexicon, autoCommitPhrases = true)
                 }
             }
         }
@@ -96,10 +96,11 @@ class ZhuyinInputHandler(private val showCandidates: (List<String>) -> Unit) {
         return true
     }
 
+    /** Applies the picked candidate and commits the composition, like pressing enter. */
     fun selectCandidate(candidate: String, inputConnection: InputConnection?) {
         val engine = engine ?: return
         if (inputConnection != null && engine.selectCandidate(candidate)) {
-            updateComposition(engine, inputConnection)
+            commit(engine, inputConnection)
         }
     }
 

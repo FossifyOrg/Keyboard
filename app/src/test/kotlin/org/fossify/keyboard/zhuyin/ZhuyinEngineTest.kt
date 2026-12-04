@@ -81,6 +81,55 @@ class ZhuyinEngineTest {
         assertFalse(engine.selectCandidate("not a candidate"))
     }
 
+    /** Types [keys] into an auto-committing engine and returns the committed text and the longest composition. */
+    private fun typeWithAutoCommit(keys: String): Triple<String, ZhuyinEngine, Int> {
+        val autoEngine = ZhuyinEngine(realLexicon, autoCommitPhrases = true)
+        val committed = StringBuilder()
+        var longest = 0
+        keys.forEach {
+            if (it == ' ') autoEngine.onSpace() else autoEngine.onKey(it)
+            committed.append(autoEngine.takeOverflow())
+            if (it == ' ' || it in BopomofoSyllable.TONES) {
+                longest = maxOf(longest, autoEngine.composingText.length)
+            }
+        }
+        return Triple(committed.toString(), autoEngine, longest)
+    }
+
+    @Test
+    fun autoCommitGivesTheSameTextAsConvertingAtOnce() {
+        listOf(
+            "ㄐㄧㄣ ㄊㄧㄢ ㄊㄧㄢ ㄑㄧˋㄏㄣˇㄏㄠˇㄨㄛˇㄇㄣ˙ㄑㄩˋㄍㄨㄥ ㄩㄢˊㄙㄢˋㄅㄨˋ",
+            "ㄍㄠ ㄎㄜ ㄐㄧˋㄍㄨㄥ ㄙ ㄉㄜ˙ㄋㄧㄢˊㄓㄨㄥ ㄐㄧㄤˇㄐㄧㄣ ",
+            "ㄨㄛˇㄒㄧㄤˇㄧㄠˋㄧ ㄅㄟ ㄎㄚ ㄈㄟ ",
+        ).forEach { keys ->
+            engine.reset()
+            type(keys)
+            val expected = engine.commit()
+
+            val (committed, autoEngine, longest) = typeWithAutoCommit(keys)
+            assertTrue(committed.isNotEmpty())
+            assertTrue("composition grew to $longest", longest <= 5)
+            assertEquals(expected, committed + autoEngine.commit())
+        }
+    }
+
+    @Test
+    fun autoCommitWaitsForLongerPhrases() {
+        val (committed, autoEngine, _) = typeWithAutoCommit("ㄍㄠ ㄎㄜ ")
+        assertEquals("", committed)
+        "ㄐㄧˋ".forEach { autoEngine.onKey(it) }
+        assertEquals("", autoEngine.takeOverflow())
+        assertEquals("高科技", autoEngine.composingText)
+    }
+
+    @Test
+    fun autoCommitDoesNotSplitAPhrase() {
+        val (committed, autoEngine, _) = typeWithAutoCommit("ㄋㄧˇㄏㄠˇ")
+        assertEquals("", committed)
+        assertEquals("你好", autoEngine.composingText)
+    }
+
     @Test
     fun longCompositionOverflowsFromTheFront() {
         repeat(ZhuyinEngine.MAX_READINGS + 3) { type("ㄇㄚ ") }

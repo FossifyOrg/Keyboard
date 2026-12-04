@@ -27,6 +27,16 @@ class LexiconTest {
     }
 
     @Test
+    fun findsReadingPrefixes() {
+        assertTrue(small.hasReadingsStartingWith("ㄅㄚ-"))
+        assertTrue(small.hasReadingsStartingWith("ㄇ"))
+        assertFalse(small.hasReadingsStartingWith("ㄅㄚˇ-"))
+        assertFalse(small.hasReadingsStartingWith("ㄇㄚ-"))
+        assertFalse(small.hasReadingsStartingWith("ㄈ"))
+        assertTrue(realLexicon.hasReadingsStartingWith("ㄍㄠ-ㄎㄜ-"))
+    }
+
+    @Test
     fun emptyLexicon() {
         assertFalse(Lexicon(ByteArray(0)).hasUnigrams("ㄅㄚ"))
     }

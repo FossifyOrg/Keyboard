@@ -6,6 +6,9 @@ import java.io.InputStream
 interface LanguageModel {
     fun getUnigrams(reading: String): List<Unigram>
     fun hasUnigrams(reading: String): Boolean
+
+    /** Whether some longer reading starts with [readingPrefix], e.g. "ㄍㄠ-ㄎㄜ-" for "ㄍㄠ-ㄎㄜ-ㄐㄧˋ". */
+    fun hasReadingsStartingWith(readingPrefix: String): Boolean = false
 }
 
 /** A value with a score, usually a log probability. */
@@ -40,6 +43,22 @@ class Lexicon(private val data: ByteArray) : LanguageModel {
     }
 
     override fun hasUnigrams(reading: String): Boolean = findLine(reading) >= 0
+
+    override fun hasReadingsStartingWith(readingPrefix: String): Boolean {
+        val key = readingPrefix.toByteArray(Charsets.UTF_8)
+        // Lines are sorted, so the first line not below the prefix is the only candidate.
+        var low = 0
+        var high = lineStarts.size
+        while (low < high) {
+            val mid = (low + high) ushr 1
+            if (compareKey(lineStarts[mid], key) < 0) {
+                low = mid + 1
+            } else {
+                high = mid
+            }
+        }
+        return low < lineStarts.size && readingStartsWith(lineStarts[low], key)
+    }
 
     private fun findLine(reading: String): Int {
         val key = reading.toByteArray(Charsets.UTF_8)
@@ -76,6 +95,11 @@ class Lexicon(private val data: ByteArray) : LanguageModel {
             }
             i++
         }
+    }
+
+    /** Readings never contain spaces or newlines, so a byte mismatch also covers the end of the reading. */
+    private fun readingStartsWith(start: Int, prefix: ByteArray): Boolean {
+        return prefix.indices.all { i -> start + i < data.size && data[start + i] == prefix[i] }
     }
 
     private fun lineEnd(start: Int): Int {

@@ -146,6 +146,24 @@ class ReadingGridTest {
     }
 
     @Test
+    fun isCrossed() {
+        val grid = ReadingGrid(SimpleLanguageModel(SimpleLanguageModel.SAMPLE_DATA))
+        grid.separator = ""
+        listOf("ㄍㄠ", "ㄎㄜ", "ㄐㄧˋ", "ㄍㄨㄥ", "ㄙ").forEach { grid.insertReading(it) }
+        assertTrue(grid.isCrossed(1)) // 高科技
+        assertTrue(grid.isCrossed(2))
+        assertTrue(grid.isCrossed(3)) // 濟公
+        assertTrue(grid.isCrossed(4)) // 公司
+        assertTrue(!grid.isCrossed(0))
+        assertTrue(!grid.isCrossed(5))
+
+        grid.clear()
+        listOf("ㄋㄧㄢˊ", "ㄓㄨㄥ", "ㄐㄧㄤˇ", "ㄐㄧㄣ").forEach { grid.insertReading(it) }
+        assertTrue(grid.isCrossed(1)) // 年中
+        assertTrue(!grid.isCrossed(2)) // between 年中 and 獎金
+    }
+
+    @Test
     fun inputTest() {
         val grid = ReadingGrid(SimpleLanguageModel(SimpleLanguageModel.SAMPLE_DATA))
         grid.separator = ""
