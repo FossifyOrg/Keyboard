@@ -47,4 +47,9 @@
     <string name="voice_typing_method">Método de escritura por voz</string>
     <string name="switch_to_voice_typing">Mudar á escritura por voz</string>
     <string name="show_emoji_key">Amosar tecla de emoticonas</string>
+    <string name="sound_on_keypress">Son ao premer teclas</string>
+    <string name="show_language_switch_key">Amosar tecla de cambio de idioma</string>
+    <string name="layout_and_appearance">Deseño e aparencia</string>
+    <string name="sound_system">Segundo o sistema</string>
+    <string name="sound_always">Sempre aceso</string>
 </resources>
